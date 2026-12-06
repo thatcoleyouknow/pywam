@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+- Soundbar support (tested on HW-J7500):
+  - `DeviceInfo.soundbar` and `WamDevice.is_soundbar`.
+  - Bass, treble, balance and DRC: `Speaker.set_bass()`, `set_treble()`,
+    `set_balance()`, `set_drc()` and attributes `eq_bass`, `eq_treble`,
+    `eq_balance` and `eq_drc`. The values are requested with `GetEQMode`
+    at `Speaker.update_speaker_settings()`.
+  - Single band control of the 7 band equalizer: `Speaker.set_eq_band()` and
+    attribute `eq_values`.
+  - `Speaker.turn_on()` and `Speaker.turn_off()`. The soundbar power state can
+    not be read, and turning off is done with a one minute sleep timer, so the
+    soundbar enters standby within about 90 seconds.
+- Store `presetindex` of the active equalizer preset.
+
 ## [0.2.3] - 2026-10-11
 
 - Ignore errors for API calls that not all speakers support at Speaker.update()

@@ -383,6 +383,115 @@ class Speaker:
         return await self.client.request(api_call.set_volume(volume))
 
     # ******************************************************************
+    # Soundbar tone controls
+    # ******************************************************************
+    async def set_bass(self, value: int) -> ApiResponse:
+        """Set bass level (soundbars).
+
+        Arguments:
+            value:
+                Bass level between -6 and 6.
+
+        Returns:
+            EQBass
+        """
+        value = validate.is_integer(value, (-6, 6))
+        return await self.client.request(api_call.set_eq_bass(value))
+
+    async def set_treble(self, value: int) -> ApiResponse:
+        """Set treble level (soundbars).
+
+        Arguments:
+            value:
+                Treble level between -6 and 6.
+
+        Returns:
+            EQTreble
+        """
+        value = validate.is_integer(value, (-6, 6))
+        return await self.client.request(api_call.set_eq_treble(value))
+
+    async def set_balance(self, value: int) -> ApiResponse:
+        """Set left/right balance (soundbars).
+
+        Arguments:
+            value:
+                Balance between -6 and 6.
+
+        Returns:
+            EQBalance
+        """
+        value = validate.is_integer(value, (-6, 6))
+        return await self.client.request(api_call.set_eq_balance(value))
+
+    async def set_drc(self, on: bool) -> ApiResponse:
+        """Turn dynamic range control (DRC) on or off (soundbars).
+
+        Arguments:
+            on:
+                True for DRC on, False for off.
+
+        Returns:
+            EQDrc
+        """
+        on = validate.is_boolean(on)
+        return await self.client.request(api_call.set_eq_drc(on))
+
+    async def set_eq_band(self, band: int, value: int) -> ApiResponse:
+        """Set the level of one band in the 7 band equalizer (soundbars).
+
+        The other six bands and the preset index are kept as they are
+        currently known from the speaker.
+
+        Arguments:
+            band:
+                Band to change between 1 (150 Hz) and 7 (10 kHz).
+            value:
+                Level for the band between -6 and 6.
+
+        Returns:
+            7bandEQValue
+
+        Raises:
+            PywamError: If the current equalizer values are not known.
+        """
+        band = validate.is_integer(band, (1, 7))
+        value = validate.is_integer(value, (-6, 6))
+        values = self.attribute.eq_values
+        presetindex = self.attribute._presetindex
+        if values is None or presetindex is None:
+            raise PywamError(f"({self.ip}) Current equalizer values are not known")
+        values = list(values)
+        values[band - 1] = value
+        return await self.client.request(
+            api_call.set_7band_eq_value(int(presetindex), *values)
+        )
+
+    # ******************************************************************
+    # Power
+    # ******************************************************************
+    async def turn_on(self) -> None:
+        """Wake the speaker from standby.
+
+        The speaker is woken by selecting its current source. If the
+        current source is not known, 'optical' is used.
+
+        NB! The speaker's power state can not be read from the API.
+        """
+        function = self.attribute._function or "optical"
+        await self.client.request(api_call.power_on(function))
+
+    async def turn_off(self) -> None:
+        """Send the speaker to standby.
+
+        This is done by starting a one minute sleep timer, so the speaker
+        enters standby within about 90 seconds.
+
+        NB! The speaker's power state can not be read from the API.
+        """
+        await self.client.request(api_call.set_sleep_timer("start", 1))
+
+    # ******************************************************************
     # Select
     # ******************************************************************
     @is_it_supported
@@ -477,6 +586,9 @@ class Speaker:
         # Equalizer
         with contextlib.suppress(BaseException):  # Not all speakers support this.
             await self.client.request(api_call.get_7band_eq_list())
+        # Soundbar tone controls and DRC
+        with contextlib.suppress(BaseException):  # Only soundbars support this.
+            await self.client.request(api_call.get_eq_mode())
 
     # ******************************************************************
     # Get

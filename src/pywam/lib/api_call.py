@@ -845,6 +845,138 @@ def set_7band_eq_value(presetindex: int,
                    )
 
 
+def get_eq_mode() -> ApiCall:
+    """ (UIC) Retrieve bass, treble, balance and DRC settings.
+
+    Only soundbars are known to answer this call.
+    """
+    return ApiCall(api_type='UIC',
+                   pwron=False,
+                   method='GetEQMode',
+                   args=[],
+                   expected_response='EQMode',
+                   user_check=False,
+                   timeout_multiple=1,
+                   )
+
+
+def set_eq_bass(value: int) -> ApiCall:
+    """ (UIC) Set bass level.
+
+    Arguments:
+        value:
+            Bass level between -6 and 6.
+    """
+    return ApiCall(api_type='UIC',
+                   pwron=False,
+                   method='SetEQBass',
+                   args=[('eqbass', value, 'dec')],
+                   expected_response='EQBass',
+                   user_check=False,
+                   timeout_multiple=1,
+                   )
+
+
+def set_eq_treble(value: int) -> ApiCall:
+    """ (UIC) Set treble level.
+
+    Arguments:
+        value:
+            Treble level between -6 and 6.
+    """
+    return ApiCall(api_type='UIC',
+                   pwron=False,
+                   method='SetEQTreble',
+                   args=[('eqtreble', value, 'dec')],
+                   expected_response='EQTreble',
+                   user_check=False,
+                   timeout_multiple=1,
+                   )
+
+
+def set_eq_balance(value: int) -> ApiCall:
+    """ (UIC) Set left/right balance.
+
+    Arguments:
+        value:
+            Balance between -6 and 6.
+    """
+    return ApiCall(api_type='UIC',
+                   pwron=False,
+                   method='SetEQBalance',
+                   args=[('eqbalance', value, 'dec')],
+                   expected_response='EQBalance',
+                   user_check=False,
+                   timeout_multiple=1,
+                   )
+
+
+def set_eq_drc(drc: bool) -> ApiCall:
+    """ (UIC) Set dynamic range control (DRC).
+
+    The speaker can take more than a second to answer this call.
+
+    Arguments:
+        drc:
+            True to turn on DRC.
+    """
+    return ApiCall(api_type='UIC',
+                   pwron=False,
+                   method='SetEQDrc',
+                   args=[('eqdrc', 'on' if drc else 'off', 'str')],
+                   expected_response='EQDrc',
+                   user_check=False,
+                   timeout_multiple=2,
+                   )
+
+
+# **********************************************************************
+# Power
+# **********************************************************************
+
+def set_sleep_timer(option: str, minutes: int) -> ApiCall:
+    """ (UIC) Set the sleep timer.
+
+    Arguments:
+        option:
+            'start' to start the timer.
+        minutes:
+            Minutes until the speaker goes to standby.
+    """
+    return ApiCall(api_type='UIC',
+                   pwron=False,
+                   method='SetSleepTimer',
+                   args=[('option', option, 'str'),
+                         ('sleeptime', minutes, 'dec')],
+                   expected_response='SleepTime',
+                   user_check=False,
+                   timeout_multiple=1,
+                   )
+
+
+def power_on(func: str) -> ApiCall:
+    """ (UIC) Wake the speaker from standby by selecting a source.
+
+    The call is sent with the power-on prefix. No response is awaited,
+    since a speaker waking from standby answers with 'VolumeLevel'
+    instead of 'CurrentFunc'. Whatever the speaker sends is handled by
+    the event listener.
+
+    Arguments:
+        func:
+            Source to select.
+            ('aux' | 'bt' | 'hdmi' | 'optical' | 'soundshare' | 'wifi')
+    """
+    return ApiCall(api_type='UIC',
+                   pwron=True,
+                   method='SetFunc',
+                   args=[('function', func, 'str')],
+                   expected_response='',
+                   user_check=False,
+                   timeout_multiple=1,
+                   )
+
+
 # **********************************************************************
 # Browsing
 # **********************************************************************

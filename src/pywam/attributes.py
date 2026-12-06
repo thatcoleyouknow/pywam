@@ -105,6 +105,8 @@ class WamAttributes:
             Length of track in seconds.
         _eqmode_presetlist:
             List of stored equalizer presets on the speaker.
+        _presetindex:
+            Index of active equalizer preset.
         _presetname:
             Name of active equalizer preset.
         _eqvalue1:
@@ -121,6 +123,14 @@ class WamAttributes:
             5.0 kHz, value between -6 and 6.
         _eqvalue7:
             10 kHz, value between -6 and 6.
+        _eqbass:
+            Soundbar bass level, value between -6 and 6.
+        _eqtreble:
+            Soundbar treble level, value between -6 and 6.
+        _eqbalance:
+            Soundbar left/right balance, value between -6 and 6.
+        _eqdrc:
+            Soundbar dynamic range control - 'on'|'off'
         _media_presetlist:
             cpname:
                 contentid(str):
@@ -188,6 +198,7 @@ class WamAttributes:
         self._tracklength: str | None = None
         # Equalizer / Sound mode
         self._eqmode_presetlist: list[dict[str, str]] | None = None
+        self._presetindex: str | None = None
         self._presetname: str | None = None
         self._eqvalue1: str | None = None
         self._eqvalue2: str | None = None
@@ -196,6 +207,11 @@ class WamAttributes:
         self._eqvalue5: str | None = None
         self._eqvalue6: str | None = None
         self._eqvalue7: str | None = None
+        # Soundbar tone controls
+        self._eqbass: str | None = None
+        self._eqtreble: str | None = None
+        self._eqbalance: str | None = None
+        self._eqdrc: str | None = None
 
         # MODIFIED SPEAKER PROPERTIES
         # Media presets (media/app/channel favorites)
@@ -251,6 +267,7 @@ class WamAttributes:
             '_thumbnail': self._thumbnail,
             '_tracklength': self._tracklength,
 
+            '_presetindex': self._presetindex,
             '_presetname': self._presetname,
             '_eqvalue1': self._eqvalue1,
             '_eqvalue2': self._eqvalue2,
@@ -259,6 +276,10 @@ class WamAttributes:
             '_eqvalue5': self._eqvalue5,
             '_eqvalue6': self._eqvalue6,
             '_eqvalue7': self._eqvalue7,
+            '_eqbass': self._eqbass,
+            '_eqtreble': self._eqtreble,
+            '_eqbalance': self._eqbalance,
+            '_eqdrc': self._eqdrc,
             '_eqmode_presetlist': copy.deepcopy(self._eqmode_presetlist),
 
             '_media_presetlist': copy.deepcopy(self._media_presetlist),
@@ -541,6 +562,41 @@ class WamAttributes:
         return EqualizerValues(**eqvalues)  # type: ignore
 
     @property
+    def eq_values(self) -> list[int] | None:
+        """ Return the 7 current equalizer band values (150 Hz to 10 kHz). """
+        if (equalizer_values := self.equalizer_values) is None:
+            return None
+        return equalizer_values.values
+
+    @property
+    def eq_bass(self) -> int | None:
+        """ Return soundbar bass level (-6 to 6). """
+        if self._eqbass is None:
+            return None
+        return int(self._eqbass)
+
+    @property
+    def eq_treble(self) -> int | None:
+        """ Return soundbar treble level (-6 to 6). """
+        if self._eqtreble is None:
+            return None
+        return int(self._eqtreble)
+
+    @property
+    def eq_balance(self) -> int | None:
+        """ Return soundbar left/right balance (-6 to 6). """
+        if self._eqbalance is None:
+            return None
+        return int(self._eqbalance)
+
+    @property
+    def eq_drc(self) -> bool | None:
+        """ Return True if soundbar dynamic range control is on. """
+        if not self._eqdrc:
+            return None
+        return (self._eqdrc == 'on')
+
+    @property
     def tunein_presets(self) -> list[MediaPreset]:
         """ Return TuneIn presets stored in speaker. """
         if not self._media_presetlist:
@@ -592,6 +648,11 @@ class WamAttributes:
             'media_position': self.media_position,
             'sound_mode_list': copy.deepcopy(self.sound_mode_list),
             'sound_mode': self.sound_mode,
+            'eq_values': self.eq_values,
+            'eq_bass': self.eq_bass,
+            'eq_treble': self.eq_treble,
+            'eq_balance': self.eq_balance,
+            'eq_drc': self.eq_drc,
             'tunein_presets': copy.deepcopy(self.tunein_presets),
         }
 

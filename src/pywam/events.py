@@ -214,6 +214,7 @@ class WamEvents:
             presetname(str):
                 Name of EQ-preset.
         """
+        self._attr._presetindex = event.get_key("presetindex")
         self._attr._presetname = event.get_key("presetname")
         self._attr._eqvalue1 = event.get_key("eqvalue1")
         self._attr._eqvalue2 = event.get_key("eqvalue2")
@@ -255,6 +256,7 @@ class WamEvents:
             presetindex(str):
                 Always '0'?
         """
+        self._attr._presetindex = event.get_key("presetindex")
         self._attr._presetname = None
         self._attr._eqvalue1 = event.get_key("eqvalue1")
         self._attr._eqvalue2 = event.get_key("eqvalue2")
@@ -734,6 +736,7 @@ class WamEvents:
             presetname(str):
                 Name of EQ-preset.
         """
+        self._attr._presetindex = event.get_key("presetindex")
         self._attr._presetname = event.get_key("presetname")
         self._attr._eqvalue1 = event.get_key("eqvalue1")
         self._attr._eqvalue2 = event.get_key("eqvalue2")
@@ -938,8 +941,53 @@ class WamEvents:
         self._attr._playstatus = "stop"
         return True
 
+    def event_EQBalance(self, event: ApiResponse) -> bool:
+        """Left/right balance.
+
+        Sent when asked for (´GetEQBalance´) or when changed
+        (´SetEQBalance´). Only seen on soundbars.
+
+        method (str): 'EQBalance'
+        type: (str): 'UIC'
+        version (str): '1.0'
+        speakerip (str): Speakers IP-address.
+        user_identifier (str): 'None' | 'UUID' | 'public'
+
+        response (dict):
+            @result(str):
+                'ok' | 'ng'
+            eqbalance(str):
+                Balance between -6 and 6.
+        """
+        self._attr._eqbalance = event.get_key("eqbalance")
+        return True
+
+    def event_EQBass(self, event: ApiResponse) -> bool:
+        """Bass level.
+
+        Sent when asked for (´GetEQBass´) or when changed
+        (´SetEQBass´). Only seen on soundbars.
+
+        method (str): 'EQBass'
+        type: (str): 'UIC'
+        version (str): '1.0'
+        speakerip (str): Speakers IP-address.
+        user_identifier (str): 'None' | 'UUID' | 'public'
+
+        response (dict):
+            @result(str):
+                'ok' | 'ng'
+            eqbass(str):
+                Bass level between -6 and 6.
+        """
+        self._attr._eqbass = event.get_key("eqbass")
+        return True
+
     def event_EQDrc(self, event: ApiResponse) -> bool:
-        """????.
+        """Dynamic range control (DRC).
+
+        Sent when asked for (´GetEQDrc´) or when changed (´SetEQDrc´).
+        Only seen on soundbars.
 
         method (str): 'EQDrc'
         type: (str): 'UIC'
@@ -951,12 +999,15 @@ class WamEvents:
             @result(str):
                 'ok' | 'ng'
             eqdrc(str):
-                Only seen 'off'.
+                'on' | 'off'
         """
-        return False
+        self._attr._eqdrc = event.get_key("eqdrc")
+        return True
 
     def event_EQMode(self, event: ApiResponse) -> bool:
-        """????.
+        """Bass, treble, balance and DRC.
+
+        Sent when asked for (´GetEQMode´). Only seen on soundbars.
 
         method (str): 'EQMode'
         type: (str): 'UIC'
@@ -968,15 +1019,40 @@ class WamEvents:
             @result(str):
                 'ok' | 'ng'
             eqbalance(str):
-                Only seen '0'.
+                Balance between -6 and 6.
             eqbass(str):
-                Only seen '0'.
+                Bass level between -6 and 6.
             eqdrc(str):
-                Only seen 'on'.
+                'on' | 'off'
             eqtreble(str):
-                Only seen '0'.
+                Treble level between -6 and 6.
         """
-        return False
+        self._attr._eqbalance = event.get_key("eqbalance")
+        self._attr._eqbass = event.get_key("eqbass")
+        self._attr._eqdrc = event.get_key("eqdrc")
+        self._attr._eqtreble = event.get_key("eqtreble")
+        return True
+
+    def event_EQTreble(self, event: ApiResponse) -> bool:
+        """Treble level.
+
+        Sent when asked for (´GetEQTreble´) or when changed
+        (´SetEQTreble´). Only seen on soundbars.
+
+        method (str): 'EQTreble'
+        type: (str): 'UIC'
+        version (str): '1.0'
+        speakerip (str): Speakers IP-address.
+        user_identifier (str): 'None' | 'UUID' | 'public'
+
+        response (dict):
+            @result(str):
+                'ok' | 'ng'
+            eqtreble(str):
+                Treble level between -6 and 6.
+        """
+        self._attr._eqtreble = event.get_key("eqtreble")
+        return True
 
     def event_Feature(self, event: ApiResponse) -> bool:
         """Response to GetFeature.

@@ -8,8 +8,12 @@ Information about the device that is not available in the API.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Any
+
+# Same model pattern as the Samsung Multiroom app uses to identify soundbars.
+_SOUNDBAR_MODEL = re.compile(r"^(HW-H|HW-J|HW-K|HW-MS|MW)")
 
 SPEAKER_MODELS: dict[str, dict[str, Any]] = {
     # Confirmed working
@@ -407,7 +411,9 @@ def get_device_info(device: str | None = None) -> DeviceInfo:
             sources=["Bluetooth", "Wi-Fi", "TV SoundConnect"],
         )
 
-    return DeviceInfo(**SPEAKER_MODELS[device])
+    return DeviceInfo(
+        soundbar=bool(_SOUNDBAR_MODEL.match(device)), **SPEAKER_MODELS[device]
+    )
 
 
 @dataclass
@@ -419,6 +425,7 @@ class DeviceInfo:
     master_sources: list[str] = field(default_factory=lambda: ["Wi-Fi"])
     max_api_volume: int = 30
     port: int = 55001
+    soundbar: bool = False
 
 
 class WamDevice:
@@ -442,6 +449,11 @@ class WamDevice:
     def master_sources(self) -> list[str]:
         """Return available master sources."""
         return self._device_info.master_sources
+
+    @property
+    def is_soundbar(self) -> bool:
+        """Return True if the speaker is a soundbar."""
+        return self._device_info.soundbar
 
     def update_model(self, model: str | None) -> None:
         """Update the device model."""
