@@ -484,8 +484,8 @@ class Speaker:
     async def turn_off(self) -> None:
         """Send the speaker to standby.
 
-        This is done by starting a one minute sleep timer, so the speaker
-        enters standby within about 90 seconds.
+        This is done by starting a one minute sleep timer. A HW-J7500
+        enters standby within a few seconds of it.
 
         NB! The speaker's power state can not be read from the API.
         """
